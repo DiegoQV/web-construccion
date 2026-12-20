@@ -2,7 +2,7 @@ import type { Testimonial } from "@/types/testimonial";
 
 export const testimonialsContent = {
   eyebrow: "Experiencias de obra",
-  title: "Las obras terminan. La confianza permanece.",
+  title: "En palabras de las familias",
 } as const;
 
 export const testimonials: Testimonial[] = [

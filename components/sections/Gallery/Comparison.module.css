@@ -1,0 +1,11 @@
+.frame { position: relative; height: 100%; overflow: hidden; background: var(--color-bg-subtle); color: white; }
+.frame img { object-fit: cover; object-position: center; }
+.earlier { position: absolute; inset: 0; }
+.before, .after { position: absolute; top: 14px; font-size: 12px; font-weight: 500; background: #191914cd; border-radius: 2px; padding: 5px 10px; }
+.before { left: 14px; }
+.after { right: 14px; }
+.handle { position: absolute; top: 0; bottom: 0; width: 2px; background: white; display: grid; place-content: center; transform: translateX(-50%); }
+.handle svg { box-sizing: content-box; max-width: none; border-radius: 50%; color: var(--color-black-warm); background: var(--color-sand-white); padding: 11px; box-shadow: 0 1px 10px #14141038; }
+.frame input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; touch-action: pan-y; }
+.frame:has(:focus-visible) { outline: 3px solid var(--color-state-focus-ring); outline-offset: 3px; }
+.frame:has(:focus-visible) svg { outline: 3px solid var(--color-state-focus-ring); }

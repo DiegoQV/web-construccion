@@ -1,22 +1,9 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/site-config";
+import { services } from "@/data/services";
+import { projects } from "@/data/projects";
+import { siteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: new URL("/privacidad", siteConfig.siteUrl).toString(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: siteConfig.siteUrl,
-      changeFrequency: "monthly",
-      priority: 1,
-      alternates: {
-        languages: {
-          "es-PE": siteConfig.siteUrl,
-        },
-      },
-    },
-  ];
+  const paths = ["/", "/privacidad", ...services.map(s => "/servicios/" + s.id), ...projects.map(p => "/obras/" + p.id)];
+  return paths.map(path => ({ url: new URL(path, siteUrl).href }));
 }

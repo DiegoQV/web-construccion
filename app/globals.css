@@ -22,7 +22,10 @@
    ============================================================================= */
 
 html {
-  scroll-padding-top: 96px;
+  --nav-height: clamp(70px,9.4svh,82px);
+  --gutter: clamp(24px, 5.5vw, 92px);
+  --section-pad: clamp(60px, 6.2vw, 96px);
+  scroll-padding-top: var(--nav-height);
   font-size: 16px;
   height: 100%;
 }
@@ -130,4 +133,21 @@ button,
 /* Prevent layout shifts from focus rings */
 :focus {
   outline-offset: 2px;
+}
+
+.wrap { width: min(100% - var(--gutter) * 2, 1380px); margin-inline: auto; }
+.eyebrow { display: flex; gap: 14px; align-items: center; text-transform: uppercase; color: var(--color-bronze-deep); font-size: 11px; font-weight: 600; letter-spacing: .16em; line-height: 1.6; }
+.eyebrow::before { content: ""; width: 34px; height: 1px; background: currentColor; }
+.section-title { font: 600 clamp(40px,4.3vw,68px)/1.03 var(--font-display); letter-spacing: -.035em; text-wrap: balance; margin: 16px 0 30px; }
+.text-action, .main-action { display: inline-flex; justify-content: center; align-items: center; gap: 14px; font-size: 14px; font-weight: 500; line-height: 1.4; min-height: 46px; }
+.text-action { color: var(--color-bronze-deep); border-bottom: 1px solid currentColor; }
+.text-action:hover { color: var(--color-text-primary); }
+.main-action { background: var(--color-black-warm); color: var(--color-sand-white); padding: 13px 22px; border-radius: 3px; }
+.main-action:hover { background: var(--color-bronze-deep); }
+.text-action svg, .main-action svg { flex-shrink: 0; }
+.sr-only.focusable:focus { position: fixed; top: 8px; left: 10px; z-index: 2000; background: var(--color-bg-base); }
+@media(max-width:767px) {
+  html { --nav-height: 68px; --gutter: 20px; --section-pad: 48px; }
+  .eyebrow { font-size: 10px; letter-spacing: .13em; gap: 10px; }
+  .section-title { margin: 12px 0 24px; }
 }

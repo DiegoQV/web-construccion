@@ -17,4 +17,5 @@ export interface Project {
   featured: boolean;
   isProcess?: boolean;
   image: ProjectImage;
+  before?: ProjectImage;
 }

@@ -1,0 +1,80 @@
+/* The portfolio continues the paper, bronze and evening palette of the cover. */
+.studio {
+  --paper: #f7f5ee;
+  --wash: #edeae1;
+  --ink: #262720;
+  --navy: #101b2b;
+  --copper: #885e34;
+  --gold: #efc18c;
+  --muted: #58564f;
+  --rule: #25241d30;
+  --pad: clamp(80px,7.6vw,136px);
+  color: var(--ink);
+  background: var(--paper);
+}
+.studio .evening {
+  --paper: var(--navy);
+  --ink: #f9f6ec;
+  --muted: #c6cbd0;
+  --copper: var(--gold);
+  --rule: #fff4;
+  color: var(--ink);
+  background: var(--navy);
+}
+.studio .section-title {
+  color: inherit;
+  font: 540 clamp(53px,5.25vw,92px)/1.02 var(--font-display);
+  letter-spacing: -.05em;
+  margin: 20px 0 clamp(28px,3vw,52px);
+  text-wrap: balance;
+}
+.studio .section-title em { color: var(--copper); font-weight: 500; letter-spacing: -.055em; }
+.studio .eyebrow, .studio .notation {
+  color: var(--copper);
+  font: 600 10.5px/1.55 var(--font-body);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.studio .notation { font-weight: 530; font-size: 10px; letter-spacing: .125em; }
+.studio .eyebrow::before { width: 38px; }
+.studio .text-action {
+  gap: 18px;
+  color: inherit;
+  font-weight: 530;
+  width: fit-content;
+  border-color: currentColor;
+}
+.studio .text-action:hover { color: var(--copper); }
+.studio .text-action svg, .studio .main-action svg { transition: transform .28s; stroke-width: 1.6; }
+.studio :is(.text-action,.main-action):hover svg { transform: translate(2px,-2px); }
+.studio .register {
+  position: relative;
+  --tick: linear-gradient(var(--copper),var(--copper));
+}
+.studio .register::before,.studio .register::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 17px; height: 17px;
+  background: var(--tick) center / 100% 1px no-repeat, var(--tick) center / 1px 100% no-repeat;
+  opacity: .76;
+}
+.studio .register::before { top: -18px; left: -18px; }
+.studio .register::after { right: -18px; bottom: -18px; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .studio :is(.section-title,.register,.reveal) {
+      animation: studio-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(150px,70%);
+    }
+  }
+}
+@keyframes studio-enter { from { opacity: .24; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@media(max-width:800px) {
+  .studio { --pad: 62px; }
+  .studio .section-title { font-size: clamp(43px,10vw,65px); margin: 14px 0 27px; }
+  .studio .eyebrow { font-size: 10px; }
+  .studio .register::before { left: -15px; top: -15px; }
+  .studio .register::after { right: -15px; bottom: -15px; }
+}

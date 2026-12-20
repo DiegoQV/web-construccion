@@ -14,9 +14,15 @@ export const projects: Project[] = [
     location: "Chachapoyas, Amazonas, Perú",
     year: 2023,
     description:
-      "Dos niveles, amplios paños acristalados y carpintería de madera a medida para una vivienda luminosa y duradera.",
+      "En el segundo piso, dos ventanales se encuentran en la esquina. Compara los vanos abiertos con el resultado tras instalar los marcos de madera y los vidrios.",
     highlight: "Carpintería a medida",
     featured: true,
+    before: {
+      src: "/images/gallery/casa-estructura.png",
+      alt: "Fachada antes de instalar los marcos y las ventanas de madera",
+      width: 1920,
+      height: 1080,
+    },
     image: {
       src: "/images/gallery/casa-dos-pisos-dia.png",
       alt: "Vista exterior de residencia familiar moderna de dos niveles con ventanales amplios y carpintería de madera",
@@ -32,7 +38,7 @@ export const projects: Project[] = [
     location: "Chachapoyas, Amazonas, Perú",
     year: 2024,
     description:
-      "Tres niveles resueltos con precisión, amplios paños acristalados y luz natural en los ambientes principales.",
+      "En el segundo piso, los ventanales ocupan casi todo el frente. Los marcos oscuros contrastan con el muro blanco y dejan pasar la luz natural.",
     highlight: "Fachada y luz natural",
     featured: false,
     image: {
@@ -50,7 +56,7 @@ export const projects: Project[] = [
     location: "Chachapoyas, Amazonas, Perú",
     year: 2024,
     description:
-      "Una vivienda luminosa que aprovecha la pendiente con accesos claros y una fachada resistente de mantenimiento sencillo.",
+      "La entrada peatonal y el portón se sitúan en el frente más bajo del terreno. En el costado se aprecia cómo la calle sube junto al muro de la casa.",
     highlight: "Adaptación al terreno",
     featured: false,
     image: {
@@ -68,7 +74,7 @@ export const projects: Project[] = [
     location: "Chachapoyas, Amazonas, Perú",
     year: 2025,
     description:
-      "Una intervención que mejora circulación, iluminación y continuidad mediante acabados limpios y funcionales.",
+      "El piso claro se extiende por la zona de paso y conecta las habitaciones. La iluminación empotrada acompaña el recorrido sin interrumpir el cielo raso.",
     highlight: "Distribución e iluminación",
     featured: false,
     image: {
@@ -117,8 +123,8 @@ export const projects: Project[] = [
   },
   {
     id: "sala-cocina-piso-pulido",
-    title: "Sala Cocina de Piso Pulido",
-    category: "Residencial",
+    title: "Sala y cocina de piso pulido",
+    category: "Interiores",
     location: "Chachapoyas, Amazonas, Perú",
     year: 2025,
     description:
@@ -140,12 +146,12 @@ export const projects: Project[] = [
     location: "Chachapoyas, Amazonas, Perú",
     year: 2025,
     description:
-      "Revestimiento marmolizado, ducha en vidrio y mueble suspendido para un acabado compacto y elegante.",
+      "Enchape marmolizado de vetas azules y doradas que se prolonga alrededor del baño y contrasta con las piezas blancas.",
     highlight: "Enchape marmolizado",
     featured: false,
     image: {
       src: "/images/gallery/bano-enchape-decorativo.webp",
-      alt: "Baño residencial con enchape marmolizado azul y dorado, ducha en vidrio y mueble de lavabo",
+      alt: "Baño residencial con enchape marmolizado azul y dorado",
       width: 1200,
       height: 1500,
       focalPoint: "center 45%",

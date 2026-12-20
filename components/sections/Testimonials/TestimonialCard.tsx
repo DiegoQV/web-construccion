@@ -12,7 +12,8 @@ interface TestimonialCardProps {
 export function TestimonialCard({ testimonial }: TestimonialCardProps) {
   const [expanded, setExpanded] = useState(false);
   const sentences = testimonial.quote.match(/[^.!?]+[.!?]+(?:\s|$)/g);
-  const excerpt = sentences?.slice(0, 2).join("").trim() || testimonial.quote;
+  const excerpt = sentences?.find(sentence => sentence.includes("tranquilidad") && sentence.length < 160)?.trim()
+    ?? sentences?.find(sentence => sentence.length < 130)?.trim() ?? testimonial.quote;
   const canExpand = excerpt.length < testimonial.quote.length;
   return (
     <figure className={styles.testimonial}>

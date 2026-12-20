@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // Static export — all pages pre-rendered at build time
   // Remove 'export' if adding dynamic routes in the future
   // output: 'export',

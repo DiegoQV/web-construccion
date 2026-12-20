@@ -1,35 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { siteConfig } from "@/data/site-config";
-import { FloatingCTA } from "@/components/ui/FloatingCTA";
+import { indexable, siteUrl } from "@/lib/site-url";
 
-// ── Fonts ─────────────────────────────────────────────────────────────────
-// Self-hosted automatically by next/font — no Google Fonts requests at runtime.
-
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2", weight: "300 700", style: "normal" },
+    { path: "../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2", weight: "300 700", style: "italic" },
+  ],
   display: "swap",
-  preload: true,
 });
 
-const inter = Inter({
+const inter = localFont({
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
   display: "swap",
-  preload: true,
 });
 
 // ── Metadata ──────────────────────────────────────────────────────────────
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.siteUrl),
+  metadataBase: new URL(siteUrl),
   title: {
     default: siteConfig.siteName,
-    template: `%s | ${siteConfig.businessName}`,
+    template: `%s | ${siteConfig.ownerName}`,
   },
   description: siteConfig.metaDescription,
   alternates: {
@@ -51,25 +47,23 @@ export const metadata: Metadata = {
   publisher: siteConfig.businessName,
   category: "construcción residencial",
   robots: {
-    index: true,
+    index: indexable,
     follow: true,
     googleBot: {
-      index: true,
+      index: indexable,
       follow: true,
     },
   },
   openGraph: {
     type: "website",
     locale: "es_PE",
-    url: siteConfig.siteUrl,
+    url: siteUrl,
     siteName: siteConfig.siteName,
     title: siteConfig.siteName,
     description: siteConfig.metaDescription,
     images: [
       {
         url: siteConfig.ogImage,
-        width: 1200,
-        height: 630,
         alt: siteConfig.siteName,
       },
     ],
@@ -91,7 +85,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#17130e",
+  themeColor: "#f7f5ee",
 };
 
 // ── Root Layout ───────────────────────────────────────────────────────────
@@ -102,7 +96,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="es"
+      lang="es-PE"
+      data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${inter.variable}`}
     >
       <body>
@@ -112,9 +107,6 @@ export default function RootLayout({
         </a>
 
         {children}
-
-        {/* Floating WhatsApp CTA — mobile only */}
-        <FloatingCTA />
       </body>
     </html>
   );

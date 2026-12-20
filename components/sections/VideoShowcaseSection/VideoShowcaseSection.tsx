@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Button } from "@/components/ui/Button";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { SectionLabel } from "@/components/ui/SectionLabel";
-import { siteConfig } from "@/data/site-config";
+import { Play, ArrowUpRight } from "lucide-react";
+import { whatsapp } from "@/data/site-config";
 import styles from "./VideoShowcaseSection.module.css";
 
 const showcaseVideos = [
@@ -36,180 +34,64 @@ const showcaseVideos = [
 ] as const;
 
 export function VideoShowcaseSection() {
-  const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
-  const [soundEnabledId, setSoundEnabledId] = useState<string | null>(null);
-  const [startedVideos, setStartedVideos] = useState<string[]>([]);
+  const [index, setIndex] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const item = showcaseVideos[index];
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.intersectionRatio >= 0.35) return;
-
-          const video = entry.target as HTMLVideoElement;
-          video.pause();
-          video.muted = true;
-          setSoundEnabledId((currentId) => {
-            return currentId === video.dataset.videoId ? null : currentId;
-          });
-        });
-      },
-      { threshold: [0, 0.35, 0.72, 1] }
-    );
-
-    videoRefs.current.forEach((video) => {
-      if (video) observer.observe(video);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const pauseOtherVideos = (activeIndex: number) => {
-    videoRefs.current.forEach((video, index) => {
-      if (!video || index === activeIndex) return;
-
-      video.pause();
-      video.muted = true;
-    });
-  };
-
-  const enableSound = (videoId: string, videoIndex: number) => {
-    const video = videoRefs.current[videoIndex];
+    const video = player.current;
     if (!video) return;
-
-    pauseOtherVideos(videoIndex);
-    video.muted = false;
-    void video
-      .play()
-      .then(() => setSoundEnabledId(videoId))
-      .catch(() => {
-        video.muted = true;
-      });
-  };
-
-  const handlePlay = (videoId: string, videoIndex: number) => {
-    setStartedVideos(current => current.includes(videoId) ? current : [...current, videoId]);
-    pauseOtherVideos(videoIndex);
-    const video = videoRefs.current[videoIndex];
-    setSoundEnabledId(video && !video.muted ? videoId : null);
-  };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+    });
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [index]);
 
   return (
-    <section
-      className={styles.showcase}
-      aria-labelledby="video-showcase-title"
-    >
-      <div className={styles.showcase__inner}>
-        <ScrollReveal className={styles.showcase__header}>
-          <div className={styles.showcase__heading}>
-            <SectionLabel className={styles.showcase__label}>
-              Recorridos de obra
-            </SectionLabel>
-            <h2 id="video-showcase-title" className={styles.showcase__title}>
-              Obras que hablan por sí solas
-            </h2>
+    <section className={styles.section} aria-labelledby="tour-title">
+      <div className={`wrap ${styles.inner}`}>
+        <div>
+          <p className="eyebrow">Recorridos de obra</p>
+          <h2 className="section-title" id="tour-title">Dentro de la vivienda</h2>
+          <div className={styles.options} role="group" aria-label="Elegir recorrido">
+            {showcaseVideos.map((video,i) => (
+              <button type="button" key={video.id} aria-pressed={index===i}
+                onClick={() => {
+                  if (i === index) return;
+                  setStarted(false);
+                  setFailed(false);
+                  setIndex(i);
+                }}>
+                <Image src={video.poster} width={60} height={64} alt=""/>
+                {video.label}
+                <span>{video.duration}</span>
+              </button>
+            ))}
           </div>
-
-          <p className={styles.showcase__description}>
-            Recorre algunos de nuestros proyectos y descubre el nivel de
-            detalle, amplitud y calidad presente en cada espacio.
-          </p>
-        </ScrollReveal>
-
-        <div className={styles.showcase__gallery} aria-label="Recorridos de obra">
-          {showcaseVideos.map((video, index) => (
-            <ScrollReveal
-              key={video.id}
-              variant="fadeIn"
-              delay={120 + index * 60}
-              threshold={0.08}
-              className={styles.showcase__media}
-            >
-              <article className={styles.showcase__item}>
-                <div className={styles.showcase__frame}>
-                  <video
-                    ref={(element) => {
-                      videoRefs.current[index] = element;
-                    }}
-                    data-video-id={video.id}
-                    className={styles.showcase__video}
-                    controls
-                    muted
-                    playsInline
-                    preload="none"
-                    poster={video.poster}
-                    onPlay={() => handlePlay(video.id, index)}
-                    aria-label={video.ariaLabel}
-                  >
-                    <source src={video.src} type="video/mp4" />
-                    Tu navegador no puede reproducir este video.
-                  </video>
-
-                  {!startedVideos.includes(video.id) && (
-                    <div className={styles.showcase__poster} aria-hidden="true">
-                      <Image
-                        src={video.poster}
-                        alt=""
-                        fill
-                        sizes="(max-width: 767px) 82vw, 33vw"
-                        className={styles.showcase__poster_image}
-                      />
-                    </div>
-                  )}
-
-                  {!startedVideos.includes(video.id) && (
-                    <button
-                      type="button"
-                      className={styles.showcase__sound}
-                      onClick={() => enableSound(video.id, index)}
-                      aria-label={`Reproducir ${video.label.toLowerCase()}, duración ${video.duration}`}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="18"
-                        height="18"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m8 5 11 7-11 7V5Z" />
-                      </svg>
-                      Ver recorrido
-                    </button>
-                  )}
-                </div>
-
-                <p className={styles.showcase__caption}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  {video.label}
-                  <span className={styles.showcase__duration}>{video.duration}</span>
-                </p>
-                {startedVideos.includes(video.id) && soundEnabledId !== video.id && <button type="button" className={styles.showcase__unmute} onClick={() => enableSound(video.id, index)}>Activar sonido</button>}
-              </article>
-            </ScrollReveal>
-          ))}
+          <a className="text-action" target="_blank" rel="noopener noreferrer"
+            href={whatsapp(`Hola, Dilber. Vi el video «${item.label}» y quisiera conversar sobre una obra similar.`)}>
+            Consultar por este recorrido <ArrowUpRight size={16}/>
+          </a>
         </div>
-
-        <ScrollReveal
-          variant="fadeIn"
-          delay={180}
-          className={styles.showcase__footer}
-        >
-          <span className={styles.showcase__rule} aria-hidden="true" />
-          <Button
-            href={siteConfig.whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="outline"
-            size="md"
-            className={styles.showcase__cta}
-          >
-            Solicitar una cotización
-          </Button>
-        </ScrollReveal>
+        <div className={styles.frame} aria-live="polite">
+          <video ref={player} key={item.id} controls={started} playsInline preload="none" src={item.src}
+            poster={item.poster} aria-label={item.ariaLabel} onPlay={()=>setStarted(true)}
+            onError={()=>setFailed(true)} />
+          {failed ? <a className={styles.play} href={item.src} target="_blank" rel="noopener noreferrer">Abrir video</a>
+            : !started && <button className={styles.play} type="button" aria-label={`Reproducir ${item.label}`}
+                onClick={() => {
+                  const video = player.current;
+                  video?.play().catch(() => {
+                    if (player.current === video) setFailed(true);
+                  });
+                }}><Play size={20} fill="currentColor"/> Ver recorrido</button>}
+        </div>
       </div>
     </section>
   );

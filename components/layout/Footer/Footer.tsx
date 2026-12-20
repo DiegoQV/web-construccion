@@ -4,6 +4,7 @@ import { siteConfig } from "@/data/site-config";
 import styles from "./Footer.module.css";
 
 const footerLinks = [
+  { label: "Servicios", href: "#servicios" },
   { label: "Obras realizadas", href: "#proyectos" },
   { label: "Conoce al maestro", href: "#el-maestro" },
   { label: "Proceso de trabajo", href: "#proceso" },

@@ -33,14 +33,14 @@ const privacyWhatsApp = `${siteConfig.whatsappHref.split("?")[0]}?text=${encodeU
 export default function PrivacyPage() {
   return (
     <>
-      <Navbar solid homePath="/" />
+      <Navbar homePath="/" />
       <main id="main-content" className={styles.main}>
         <header className={styles.header}>
           <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Volver al inicio</Link>
           <p className={styles.eyebrow}><ShieldCheck size={18} aria-hidden="true" /> Tu información importa</p>
           <h1>Política de privacidad</h1>
           <p className={styles.intro}>Queremos que sepas qué sucede con tu información cuando visitas esta web o conversas con nosotros sobre tu proyecto.</p>
-          <p className={styles.date}>Última actualización: <time dateTime="2026-10-03">3 de octubre de 2026</time></p>
+          <p className={styles.date}>Última actualización: <time dateTime="2026-12-16">16 de diciembre de 2026</time></p>
         </header>
 
         <div className={styles.content}>
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
 
             <section id="informacion">
               <h2>2. Qué información se utiliza</h2>
-              <p>Esta web es informativa y no incluye formularios de registro ni de cotización. Si decides contactarnos por teléfono o WhatsApp, puedes compartir tu nombre, número de contacto y los detalles de tu proyecto, como ubicación, área aproximada, planos o fotografías.</p>
+              <p>El asistente de cotización prepara un mensaje en tu navegador. Los datos que escribas no se guardan en este sitio. Cuando abres WhatsApp, el texto preparado se comparte con ese servicio y tú decides si lo envías a Dilber. Si decides contactarnos por teléfono o WhatsApp, puedes compartir tu nombre, número de contacto y los detalles de tu proyecto, como ubicación, área aproximada, planos o fotografías.</p>
               <p>Compartir esa información es voluntario. Sin algunos detalles puede ser necesario pedir más información antes de preparar una propuesta. No necesitas enviar documentos de identidad, datos bancarios ni información sensible para una primera consulta.</p>
               <p>Al navegar, el servicio de alojamiento puede procesar datos técnicos, como la dirección IP, el navegador, la fecha de acceso y las páginas solicitadas, para entregar el sitio y gestionar su seguridad.</p>
             </section>
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
 
             <section id="cookies">
               <h2>5. Cookies y navegación</h2>
-              <p>La versión actual de esta web no incorpora herramientas de analítica, píxeles publicitarios ni cookies de seguimiento propias. Las imágenes, las fuentes y los vídeos se sirven como recursos del sitio. Los recorridos de obras se reproducen cuando los activas. La portada muestra una fotografía con una breve animación de entrada, que se desactiva si prefieres reducir el movimiento.</p>
+              <p>La versión actual de esta web no incorpora herramientas de analítica, píxeles publicitarios ni cookies de seguimiento propias. Las imágenes, las fuentes y los vídeos se sirven como recursos del sitio. Los recorridos de obras se reproducen cuando los activas. La portada muestra una fotografía con detalles interactivos.</p>
               <p>WhatsApp u otros sitios externos pueden utilizar sus propias cookies cuando los visitas. Puedes gestionar las cookies desde la configuración de tu navegador.</p>
             </section>
 

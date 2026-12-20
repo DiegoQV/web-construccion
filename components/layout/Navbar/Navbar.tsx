@@ -2,28 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useNavbarState } from "@/hooks/useNavbarState";
+import { ArrowUpRight, Menu } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
-import { Button } from "@/components/ui/Button";
 import { NavDrawer } from "./NavDrawer";
-import { cn } from "@/lib/utils";
 import styles from "./Navbar.module.css";
 
-/**
- * Navbar — Fixed navigation header.
- *
- * Behavior:
- * - Dark translucent background over the hero
- * - Solid with blur when scrolled > 80px
- * - Collapses to hamburger on tablet/mobile
- *
- * Screen Specification: Section 00
- */
-export function Navbar({ solid = false, homePath = "" }: { solid?: boolean; homePath?: string }) {
-  const { isScrolled } = useNavbarState(80);
+export function Navbar({ homePath = "" }: { homePath?: string }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("");
-  const isSolid = solid || isScrolled;
+
 
   useEffect(() => {
     if (homePath) return;
@@ -52,29 +39,15 @@ export function Navbar({ solid = false, homePath = "" }: { solid?: boolean; home
 
   return (
     <>
-      <header
-        className={cn(
-          styles.navbar,
-          isSolid && styles["navbar--scrolled"]
-        )}
-        role="banner"
-      >
-        <div className={styles.navbar__inner}>
-          {/* ── Logo / Nombre ─────────────────────────────── */}
-          <Link
-            href="/"
-            className={styles.navbar__logo}
-            aria-label={`${siteConfig.businessName} — Inicio`}
-          >
-            <span className={styles.navbar__logo_name}>
-              {siteConfig.ownerName}
-            </span>
-            <span className={styles.navbar__logo_role} aria-hidden="true">
-              Maestro Constructor
-            </span>
+      <header className={styles.navbar}>
+        <div className={`wrap ${styles.inner}`}>
+          <Link href={homePath || "#main-content"} className={styles.brand} aria-label="Dilber Tuesta — Inicio">
+            <svg width="48" height="44" viewBox="0 0 50 46" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 40V16L29 3L47 13V40L29 43L3 40ZM29 3V43M3 29L29 23L47 28"/>
+              <path d="M8 23V18L14 15V21ZM20 20V12L29 8L42 15V21L29 17ZM10 41V32L21 30V42M36 42V31L42 32V41"/>
+            </svg>
+            <span>{siteConfig.ownerName}<small>Maestro constructor</small></span>
           </Link>
-
-          {/* ── Navegación desktop ────────────────────────── */}
           <nav
             className={styles.navbar__nav}
             aria-label="Navegación principal"
@@ -84,70 +57,23 @@ export function Navbar({ solid = false, homePath = "" }: { solid?: boolean; home
                 key={item.href}
                 href={`${homePath}${item.href}`}
                 aria-current={activeHref === item.href ? "location" : undefined}
-                className={cn(styles.navbar__link, "nav-item")}
+                className={styles.link}
               >
                 {item.label}
               </a>
             ))}
           </nav>
 
-          {/* ── Acciones desktop ──────────────────────────── */}
-          <div className={styles.navbar__actions}>
-            {/* Teléfono — visible solo en desktop */}
-            <a
-              href={siteConfig.phoneHref}
-              className={cn(styles.navbar__phone, "body-sm")}
-              aria-label={`Llamar al ${siteConfig.phoneDisplay}`}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.28-1.28a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z" />
-              </svg>
-              {siteConfig.phoneDisplay}
+          <div className={styles.actions}>
+            <a href={`${homePath}#contacto`} className="main-action">
+              Cotizar <span>mi proyecto</span><ArrowUpRight size={17} aria-hidden="true" />
             </a>
-
-            {/* CTA compacto */}
-            <Button
-              variant="outline"
-              size="sm"
-              href={`${homePath}#contacto`}
-              className={cn(
-                styles.navbar__cta,
-                !isSolid && styles["navbar__cta--inverse"]
-              )}
-            >
-              Cotizar
-            </Button>
-
-            {/* Hamburger — visible solo en tablet/mobile */}
-            <button
-              type="button"
-              className={styles.navbar__hamburger}
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Abrir menú de navegación"
-              aria-expanded={drawerOpen}
-              aria-controls="nav-drawer"
-            >
-              <span className={styles.hamburger__icon} aria-hidden="true">
-                <span className={styles.hamburger__line} />
-                <span className={styles.hamburger__line} />
-                <span className={styles.hamburger__line} />
-              </span>
+            <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Abrir menú de navegación" aria-expanded={drawerOpen} aria-controls="nav-drawer">
+              <Menu size={24} strokeWidth={1.6} />
             </button>
           </div>
         </div>
       </header>
-
-      {/* ── Drawer mobile ─────────────────────────────────── */}
       <NavDrawer
         activeHref={activeHref}
         homePath={homePath}
