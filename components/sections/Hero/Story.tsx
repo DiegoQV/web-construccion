@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, Box, MoonStar, Sun, Sunset } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Box, MoonStar, Pause, Play, RotateCcw, Sun, Sunset } from "lucide-react";
 import styles from "./Hero.module.css";
 
 const chapters = [
@@ -16,12 +16,20 @@ function smooth(a: number, b: number, p: number) {
   return t*t*(3-2*t);
 }
 
+function chapterIndex(progress: number) {
+  return progress < .24 ? 0 : progress < .54 ? 1 : progress < .74 ? 2 : 3;
+}
+
+const duration = 10000;
+const end = chapters[chapters.length - 1].progress;
+
 export function Story({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const manual = useRef(1);
-  const refresh = useRef<()=>void>(()=>{});
+  const [playing, setPlaying] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const controls = useRef<{ toggle: () => void; select: (index: number) => void } | null>(null);
 
   useEffect(()=>{
     const section = root.current!;
@@ -29,16 +37,21 @@ export function Story({ children }: { children: ReactNode }) {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let last = -1;
-    function draw() {
-      frame = 0;
+    let started: number | null = null;
+    let playbackY: number | null = null;
+    let previousTravel = 0;
+    let pinnedProgress: number | null = null;
+
+    function measure() {
       const box = section.getBoundingClientRect();
-      const plane = scene.getBoundingClientRect();
-      const height = plane.height;
-      const offset = plane.top - box.top;
-      const travel = box.height-height;
-      const progress = motion.matches || travel<=0 ? chapters[manual.current].progress :
-        Math.max(0,Math.min(1,offset/travel));
-      const header = String(progress>.705 && box.bottom>window.innerHeight*.55);
+      const inset = parseFloat(getComputedStyle(scene).top) || 0;
+      const start = window.scrollY + box.top - inset;
+      const travel = Math.max(0, box.height - scene.getBoundingClientRect().height);
+      return { start, travel, bottom: box.bottom };
+    }
+
+    function paint(progress: number, bottom: number) {
+      const header = String(progress>.705 && bottom>window.innerHeight*.55);
       if (section.dataset.header !== header) section.dataset.header = header;
       if (progress===last) return;
       last = progress;
@@ -57,40 +70,108 @@ export function Story({ children }: { children: ReactNode }) {
       put("bank2",smooth(.802,.857,progress));
       put("bank3",smooth(.842,.90,progress));
       put("porch",smooth(.89,.953,progress));
-      put("position",Math.min(1,progress/.97));
-      setActive(progress<.24 ? 0 : progress<.54 ? 1 : progress<.74 ? 2 : 3);
+      put("position",Math.min(1,progress/end));
+      setActive(chapterIndex(progress));
+      setFinished(progress >= end - .001);
     }
-    refresh.current = draw;
-    const schedule = ()=>{ if(!frame) frame=requestAnimationFrame(draw); };
-    draw();
-    const observer = new ResizeObserver(schedule);
-    observer.observe(scene);
-    observer.observe(section);
+
+    function pause() {
+      if (started === null) return;
+      started = null;
+      setPlaying(false);
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    function draw(now: number) {
+      frame = 0;
+      const { start, travel, bottom } = measure();
+      // Rotation changes the length of the sticky section. Only restore the
+      // scroll position if the visitor was still inside the pinned scene.
+      if (travel !== previousTravel && travel && pinnedProgress !== null) {
+        window.scrollTo({ top: start + travel * pinnedProgress, behavior: "instant" });
+        if (playbackY !== null) playbackY = window.scrollY;
+      }
+      previousTravel = travel;
+      const offset = window.scrollY - start;
+      pinnedProgress = travel && offset >= 0 && offset <= travel ? offset / travel : null;
+      // Let a manual scroll or a navigation link take over immediately.
+      if (playbackY !== null && Math.abs(window.scrollY - playbackY) > 1) {
+        playbackY = null;
+        pause();
+      }
+      if (started !== null) {
+        const progress = Math.max(0, Math.min(end, (now - started) / duration));
+        window.scrollTo({ top: start + travel * progress, behavior: "instant" });
+        playbackY = window.scrollY;
+        pinnedProgress = progress;
+        paint(progress, bottom);
+        if (progress < end) schedule();
+        else pause();
+        return;
+      }
+
+      // Keep a paused frame until the user scrolls. Without a scroll range
+      // the playback and chapter buttons still control the scene directly.
+      if (playbackY !== null || !travel) {
+        paint(Math.max(0, last), bottom);
+        return;
+      }
+      const progress = Math.max(0, Math.min(1, offset / travel));
+      // Reduced motion uses still chapters unless playback was explicitly requested.
+      paint(motion.matches ? chapters[chapterIndex(progress)].progress : progress, bottom);
+    }
+
+    controls.current = {
+      toggle() {
+        if (started !== null) return pause();
+        const from = last >= end - .001 ? 0 : Math.max(0, last);
+        started = performance.now() - from * duration;
+        setPlaying(true);
+        schedule();
+      },
+      select(index) {
+        pause();
+        playbackY = null;
+        const { start, travel, bottom } = measure();
+        const progress = chapters[index].progress;
+        if (!travel) return paint(progress, bottom);
+        window.scrollTo({ top: start + travel * progress, behavior: motion.matches ? "instant" : "smooth" });
+        schedule();
+      },
+    };
+
+    function reset() {
+      pause();
+      playbackY = null;
+      schedule();
+    }
+    draw(performance.now());
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    observer?.observe(scene);
+    observer?.observe(section);
     window.addEventListener("scroll",schedule,{passive:true});
     window.addEventListener("resize",schedule);
-    motion.addEventListener("change",schedule);
+    window.addEventListener("pageshow",reset);
+    document.addEventListener("visibilitychange",pause);
+    motion.addEventListener?.("change",reset);
     return ()=>{
+      controls.current = null;
       cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener("scroll",schedule);
       window.removeEventListener("resize",schedule);
-      motion.removeEventListener("change",schedule);
+      window.removeEventListener("pageshow",reset);
+      document.removeEventListener("visibilitychange",pause);
+      motion.removeEventListener?.("change",reset);
     };
   },[]);
 
-  function select(i:number) {
-    const section = root.current!;
-    const scene = stage.current!;
-    manual.current=i;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      refresh.current();
-      return;
-    }
-    const top = window.scrollY + section.getBoundingClientRect().top - parseFloat(getComputedStyle(scene).top);
-    window.scrollTo({top: Math.max(0,top+(section.offsetHeight-scene.offsetHeight)*chapters[i].progress),behavior:"smooth"});
-  }
-
   const chapter = chapters[active];
+  const PlaybackIcon = playing ? Pause : finished ? RotateCcw : Play;
+  const action = playing ? "Pausar" : finished ? "Repetir" : "Ver";
   return <section ref={root} className={styles.hero} aria-label="De la maqueta a tu hogar">
     <div ref={stage} className={styles.stage}>
       <div className={styles.horizon}/>
@@ -108,22 +189,21 @@ export function Story({ children }: { children: ReactNode }) {
           <a className={styles.link} href={active===3?"#contacto":"#proyectos"}>
             {active===3?"Cotizar mi proyecto":"Explorar obras"} <ArrowUpRight size={19} strokeWidth={1.7}/>
           </a>
-          <button type="button" className={styles.mobileNext} onClick={()=>select(Math.min(3,active+1))}>
+          <button type="button" className={styles.mobileNext} onClick={()=>controls.current?.select(Math.min(3,active+1))}>
             Desliza para descubrir<ArrowDown size={15}/>
           </button>
         </div>
         <span className={styles.credit}>{active===0?"Maqueta digital":active===1?"Fotografía de obra":"Simulación de iluminación"}</span>
       </div>
       <div className={styles.bar}>
-        <button className={styles.scroll} onClick={()=>{
-          if(active<3) select(active+1);
-          else document.getElementById("servicios")?.scrollIntoView();
-        }}>
-          <span><ArrowDown size={18}/></span>{active===3?"Ver servicios":"Desliza para descubrir"}
+        <button type="button" className={styles.scroll} onClick={()=>controls.current?.toggle()}>
+          <span className={styles.playIcon}><PlaybackIcon size={17} aria-hidden="true"/></span>
+          <span className={styles.longLabel}>{action} animación</span>
+          <span className={styles.shortLabel}>{playing || finished ? action : "Animar"}</span>
         </button>
         <div className={styles.steps} role="group" aria-label="Etapas de la transformación">
           {chapters.map(({label,icon:Icon},i)=><button type="button" key={label}
-            aria-pressed={active===i} onClick={()=>select(i)}>
+            aria-pressed={active===i} onClick={()=>controls.current?.select(i)}>
             <Icon size={19} strokeWidth={1.5}/>{label}
           </button>)}
         </div>

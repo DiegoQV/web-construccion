@@ -22,12 +22,17 @@
    ============================================================================= */
 
 html {
-  --nav-height: clamp(70px,9.4svh,82px);
+  --viewport-height: 100vh;
+  --nav-height: clamp(70px, var(--viewport-height) * .094, 82px);
   --gutter: clamp(24px, 5.5vw, 92px);
   --section-pad: clamp(60px, 6.2vw, 96px);
   scroll-padding-top: var(--nav-height);
   font-size: 16px;
   height: 100%;
+}
+
+@supports (height: 100svh) {
+  html { --viewport-height: 100svh; }
 }
 
 dialog::backdrop {
@@ -43,7 +48,7 @@ body {
   color: var(--color-text-primary);
   background-color: var(--color-bg-base);
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* =============================================================================

@@ -1,16 +1,12 @@
-import Image from "next/image";
-import original from "@/public/images/hero/residencia-oficial.png";
 import { FacadeOutline, Model } from "./Facade";
+import { FacadeArt } from "./FacadeArt";
 import { Lighting } from "./Lighting";
 import { Story } from "./Story";
 import styles from "./Hero.module.css";
 
 export function Hero() {
-  const photo = <Image src={original} fill preload sizes="(max-width: 760px) 125vw, 84vw"
-    alt="" draggable={false} />;
-
   return <Story>
-    <div role="img" aria-label="Fachada de la vivienda de dos pisos en Chachapoyas, con ventanales de madera en esquina. La maqueta y la simulación de luz se basan en la misma fotografía." className={styles.art}>
+    <FacadeArt lighting={<Lighting/>}>
       <FacadeOutline/>
       <div className={styles.ground}/>
       <svg className={styles.guides} viewBox="0 0 1536 1024" aria-hidden="true">
@@ -22,8 +18,6 @@ export function Hero() {
         </g>
       </svg>
       <div className={styles.model}><Model/></div>
-      <div className={styles.materials}>{photo}</div>
-      <div className={styles.backdrop}>{photo}<Lighting/></div>
-    </div>
+    </FacadeArt>
   </Story>;
 }

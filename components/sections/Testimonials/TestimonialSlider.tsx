@@ -104,12 +104,14 @@ export function TestimonialSlider({
     };
 
     const animationFrame = window.requestAnimationFrame(updateHeight);
-    const resizeObserver = new ResizeObserver(updateHeight);
-    resizeObserver.observe(activeSlide);
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateHeight);
+    if (resizeObserver) resizeObserver.observe(activeSlide);
+    else window.addEventListener("resize", updateHeight);
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", updateHeight);
     };
   }, [activeIndex]);
 

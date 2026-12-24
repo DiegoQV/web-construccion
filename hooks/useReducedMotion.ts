@@ -15,8 +15,8 @@ export function useReducedMotion(): boolean {
 
 function subscribe(callback: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
+  query.addEventListener?.("change", callback);
+  return () => query.removeEventListener?.("change", callback);
 }
 
 function getSnapshot() {
